@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shop - Footwear Store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f9fafb;
+      color: #1f2937;
+    }
+    .product-card img {
+      transition: transform 0.3s ease;
+    }
+    .product-card img:hover {
+      transform: scale(1.05);
+    }
+    #cartMessage {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background-color: #16a34a;
+      color: white;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: bold;
+      display: none;
+      z-index: 1000;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header Navigation -->
+  <header class="bg-white shadow-md">
+    <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+      <div class="text-2xl font-bold text-indigo-600">WALK n TALK</div>
+      <nav class="space-x-6 text-gray-700 font-medium flex items-center">
+        <a href="index.html" class="hover:text-indigo-600">Home</a>
+        <a href="shop.html" class="text-indigo-600 font-bold">Shop</a>
+        <a href="about.html" class="hover:text-indigo-600">About</a>
+        <a href="contact.html" class="hover:text-indigo-600">Contact</a>
+        <a href="cart.html" class="relative text-indigo-600 font-bold ml-4">
+          🛒
+          <span id="cartCount" class="absolute -top-2 -right-3 bg-red-600 text-white text-xs px-2 py-0.5 rounded-full">0</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Shop Title -->
+  <section class="container mx-auto px-6 py-10">
+    <h1 class="text-4xl font-semibold text-gray-800 mb-6">Shop All Products</h1>
+
+    <!-- Filters -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8 gap-4">
+      <div>
+        <label class="font-medium mr-2">Category:</label>
+        <select id="categoryFilter" class="border px-3 py-2 rounded">
+          <option value="all">All</option>
+          <option value="men">Men</option>
+          <option value="women">Women</option>
+          <option value="kids">Kids</option>
+        </select>
+      </div>
+      <div>
+        <label class="font-medium mr-2">Price:</label>
+        <select id="priceFilter" class="border px-3 py-2 rounded">
+          <option value="all">All</option>
+          <option value="low">Below 999.99</option>
+          <option value="mid">999.99 - 1999.99</option>
+          <option value="high">Above 1999.99</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Product Grid -->
+    <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8"></div>
+  </section>
+
+  <!-- Cart Added Message -->
+  <div id="cartMessage"></div>
+
+  <!-- Footer -->
+  <footer class="mt-12 py-8 text-center bg-gray-900 text-gray-300">
+    <div class="container mx-auto px-6">
+      <p>© 2024 FootwearStore. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    const products = [
+      { name: "Men's Sneakers", price: 1775.99, category: "men", img:"sneaker men.png" },
+      { name: "Women's Running Shoes", price: 1399.99, category: "women", img:"runningwomen.png" },
+      { name: "Kids Sneakers", price: 699.99, category: "kids", img: "kids sneaker.png" },
+      { name: "Classic Leather Boots", price: 2399.99, category: "men", img: "leather boot.png" },
+      { name: "Men's Formal Shoes", price: 1999.99, category: "men", img: "formal.png" },
+      { name: "Women's Heels", price: 2199.99, category: "women", img: "heel sandal.png" },
+      { name: "Kids Sandals", price: 999.99, category: "kids", img: "kid sandals.png" },
+      { name: "Women's Casual sandal", price: 899.99, category: "women", img: "daily wear sandal.png" },
+      { name: "Men's Sports Shoes", price: 1299.99, category: "men", img: "sports shoes.png" },
+      { name: "Women's heels", price: 1299.99, category: "women", img: "women heel sandal.png" },
+      { name: "Kids crocs", price: 2299.99, category: "kids", img: "kids crocs.png" },
+      { name: "Men's Sandals", price: 1299.99, category: "men", img: "sandals men.png" },
+      { name: "Women's panjabi jutti", price: 999.99, category: "women", img: "jutti.png" },
+      { name: "Kids sandal", price: 1369.99, category: "kids", img: "kids sandal.png" },
+      { name: "Men's Loafers", price: 2999.99, category: "men", img: "loafer.png" },
+      { name: "Women's Sandals", price: 1479.99, category: "women", img: "woman sandal causal.png" },
+      { name: "Kids Casual Sandals", price: 1199.99, category: "kids", img: "kids sandals.png" },
+      { name: "Men's Shoes", price:1699.99, category: "men", img: "running shoes.png" }
+    ];
+
+    const productGrid = document.getElementById("productGrid");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const priceFilter = document.getElementById("priceFilter");
+    const cartCountElement = document.getElementById("cartCount");
+    const cartMessage = document.getElementById("cartMessage");
+
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    function updateCartCount() {
+      const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+      cartCountElement.textContent = count;
+    }
+
+    function showCartMessage(message) {
+      cartMessage.textContent = message;
+      cartMessage.style.display = "block";
+      setTimeout(() => { cartMessage.style.display = "none"; }, 2000);
+    }
+
+    function addToCart(product) {
+      const existing = cart.find(item => item.name === product.name);
+      if (existing) {
+        existing.quantity += 1;
+      } else {
+        cart.push({ name: product.name, price: product.price, quantity: 1, image: product.img });
+      }
+      localStorage.setItem("cart", JSON.stringify(cart));
+      updateCartCount();
+      showCartMessage(product.name + " added to cart!");
+    }
+
+    function renderProducts() {
+      productGrid.innerHTML = "";
+      const category = categoryFilter.value;
+      const price = priceFilter.value;
+
+      const filtered = products.filter(p => {
+        let categoryMatch = category === "all" || p.category === category;
+        let priceMatch = true;
+        if (price === "low") priceMatch = p.price < 999.99;
+        else if (price === "mid") priceMatch = p.price >= 999.99 && p.price <= 1999.99;
+        else if (price === "high") priceMatch = p.price > 1999.99;
+        return categoryMatch && priceMatch;
+      });
+
+      filtered.forEach(p => {
+        const card = document.createElement("article");
+        card.className = "product-card bg-white shadow rounded-lg p-4 flex flex-col items-center transition-transform hover:shadow-lg";
+        card.innerHTML = `
+          <img src="${p.img}" alt="${p.name}" class="mb-4 rounded-md object-cover h-48 w-full" />
+          <h3 class="font-semibold text-lg text-gray-800 mb-2">${p.name}</h3>
+          <p class="text-indigo-600 font-bold mb-4">₹${p.price.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</p>
+          <button class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700">Add to Cart</button>
+        `;
+        card.querySelector("button").addEventListener("click", () => addToCart(p));
+        productGrid.appendChild(card);
+      });
+    }
+
+    categoryFilter.addEventListener("change", renderProducts);
+    priceFilter.addEventListener("change", renderProducts);
+
+    renderProducts();
+    updateCartCount();
+  </script>
+</body>
+</html>
